@@ -7,18 +7,36 @@ const PREFIJO_REACCION = "";    // Tal como comentaste, envía solo el nombre de
 
 // Lista de ataques permitidos (puedes editar, agregar o quitar los que uses en tu client)
 const ATAQUES_PERMITIDOS = [
-  { nombre: "Reverse", icono: "🔄", desc: "Invierte la dirección de las flechas de abajo hacia arriba." },
-  { nombre: "Random", icono: "🎲", desc: "Desordena los pasos de la canción aleatoriamente." },
-  { nombre: "Vanish", icono: "👻", desc: "Las flechas desaparecen antes de llegar a los receptores." },
-  { nombre: "Appear", icono: "✨", desc: "Las flechas aparecen de golpe casi al llegar arriba." },
-  { nombre: "Flash", icono: "⚡", desc: "Las flechas parpadean rápidamente en pantalla." },
-  { nombre: "Freedom", icono: "🌀", desc: "Oculta los receptores superiores de referencia." },
-  { nombre: "Snake", icono: "🐍", desc: "Las flechas se mueven haciendo ondas de lado a lado." },
-  { nombre: "Accel", icono: "🚀", desc: "Acelera las flechas justo antes de pisarlas." },
-  { nombre: "Decel", icono: "🐢", desc: "Frena las flechas de golpe antes de llegar." },
-  { nombre: "Drop", icono: "⬇️", desc: "Cambia la caída a modo invertido." },
-  { nombre: "UnderAttack", icono: "💥", desc: "Activa un combo caótico de modificadores." },
-  { nombre: "BGAOff", icono: "🌑", desc: "Apaga el video de fondo (o lo enciende si estaba apagado)." }
+  { nombre: "boost", icono: "🚀", desc: "Acelera las flechas justo antes de llegar arriba." },
+  { nombre: "brake", icono: "🛑", desc: "Frena las flechas de golpe antes de los receptores." },
+  { nombre: "wave", icono: "🌊", desc: "Las flechas suben acelerando y frenando en ondas." },
+  { nombre: "expand", icono: "↔️", desc: "Expande y contrae el ritmo de desplazamiento." },
+  { nombre: "boomerang", icono: "🪃", desc: "Las flechas suben, regresan y vuelven a subir." },
+  { nombre: "vanish", icono: "👻", desc: "Las flechas desaparecen antes de llegar arriba." },
+  { nombre: "flash", icono: "⚡", desc: "Las flechas parpadean rápidamente en pantalla." },
+  { nombre: "drunk", icono: "🍺", desc: "Las columnas se tambalean de izquierda a derecha." },
+  { nombre: "dizzy", icono: "💫", desc: "Las flechas giran sobre su propio eje mientras suben." },
+  { nombre: "confusion", icono: "😵‍💫", desc: "Tanto flechas como receptores giran sin parar." },
+  { nombre: "mini", icono: "🔍", desc: "Reduce el tamaño de las flechas a la mitad." },
+  { nombre: "tiny", icono: "🔬", desc: "Hace las flechas diminutas y difíciles de leer." },
+  { nombre: "flip", icono: "🔀", desc: "Invierte las columnas en espejo (izquierda por derecha)." },
+  { nombre: "invert", icono: "🔄", desc: "Intercambia las flechas de los extremos con las del centro." },
+  { nombre: "tornado", icono: "🌪️", desc: "Las flechas se cruzan en espiral de lado a lado." },
+  { nombre: "tipsy", icono: "🥴", desc: "Los receptores superiores suben y bajan desnivelados." },
+  { nombre: "bumpy", icono: "🎢", desc: "Las flechas saltan en profundidad acercándose y alejándose." },
+  { nombre: "beat", icono: "💓", desc: "Las flechas dan sacudidas al ritmo de cada golpe." },
+  { nombre: "twirl", icono: "🌀", desc: "Las flechas rotan en 3D sobre el eje vertical." },
+  { nombre: "roll", icono: "🎡", desc: "Las flechas dan vueltas verticales mientras suben." },
+  { nombre: "rise", icono: "⬆️", desc: "Invierte el sentido: las flechas caen de arriba hacia abajo." },
+  { nombre: "hidden", icono: "🙈", desc: "Oculta las flechas en la mitad superior de la pantalla." },
+  { nombre: "hiddenoffset", icono: "🫥", desc: "Oculta las flechas en una franja intermedia." },
+  { nombre: "sudden", icono: "❗", desc: "Las flechas aparecen de golpe cerca de los receptores." },
+  { nombre: "suddenoffset", icono: "‼️", desc: "Las flechas aparecen repentinamente a media pantalla." },
+  { nombre: "blink", icono: "👁️", desc: "Parpadeo intenso que oculta las flechas por instantes." },
+  { nombre: "randomvanish", icono: "🎲", desc: "Las flechas desaparecen y cambian de columna al azar." },
+  { nombre: "centered", icono: "🎯", desc: "Coloca los receptores justo en el centro de la pantalla." },
+  { nombre: "dark", icono: "🌑", desc: "Oculta por completo los receptores fijos de referencia." },
+  { nombre: "hidejudge", icono: "🚫", desc: "Oculta los avisos de juicio (Perfect, Great, Miss)." }
 ];
 
 const REACCIONES_LISTA = (typeof DATA_REACCIONES !== "undefined") ? DATA_REACCIONES : [];
