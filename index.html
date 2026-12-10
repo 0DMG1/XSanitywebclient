@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIU Live Interactive | Comandos y Canciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <header class="hero">
+    <div class="badge-live">
+      <span class="pulse-dot"></span> EN VIVO EN YOUTUBE
+    </div>
+    <h1>PUMP IT UP <span class="gradient-text">INTERACTIVE</span></h1>
+    <p class="subtitle">Toca cualquier tarjeta para copiar el comando y pégalo en el chat de YouTube</p>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="ataques">
+        ⚡ Ataques <span class="count" id="count-ataques">0</span>
+      </button>
+      <button class="tab-btn" data-tab="reacciones">
+        🎭 Reacciones <span class="count" id="count-reacciones">0</span>
+      </button>
+      <button class="tab-btn" data-tab="canciones">
+        🎵 Canciones <span class="count" id="count-canciones">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SECCIÓN 1: ATAQUES -->
+    <section id="tab-ataques" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Ataques Permitidos</h2>
+          <p>Sabotea la partida en tiempo real usando <code>!A [nombre]</code></p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-ataques" placeholder="Buscar ataque..." autocomplete="off">
+        </div>
+      </div>
+      <div id="grid-ataques" class="cards-grid attacks-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 2: REACCIONES -->
+    <section id="tab-reacciones" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Reacciones en Pantalla</h2>
+          <p>Manda stickers y memes directos al juego tocando una imagen</p>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-reacciones" placeholder="Buscar reacción..." autocomplete="off">
+        </div>
+      </div>
+      <div id="grid-reacciones" class="cards-grid reacts-grid"></div>
+    </section>
+
+    <!-- SECCIÓN 3: CANCIONES -->
+    <section id="tab-canciones" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Catálogo de Canciones</h2>
+          <p>Pide tu rola favorita usando <code>!R [canción]</code></p>
+        </div>
+        <div class="filters-row">
+          <select id="filter-canal" class="channel-select">
+            <option value="ALL">Todos los canales</option>
+          </select>
+          <div class="search-box">
+            <input type="text" id="search-canciones" placeholder="Buscar canción o canal..." autocomplete="off">
+          </div>
+        </div>
+      </div>
+      <div id="list-canciones" class="songs-list"></div>
+    </section>
+  </main>
+
+  <!-- NOTIFICACIÓN FLOTANTE AL COPIAR -->
+  <div id="toast" class="toast" aria-live="polite">
+    <span class="toast-icon">📋</span>
+    <div class="toast-content">
+      <strong id="toast-cmd">!A Reverse</strong>
+      <span>¡Copiado! Pégalo en el chat de YouTube</span>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
