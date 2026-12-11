@@ -176,6 +176,76 @@ function renderCanciones() {
       </div>
     `;
   }).join("");
+
+  // ==========================================
+//     DETECCIÓN DE DIRECTO Y CHAT EN VIVO
+// ==========================================
+const CHANNEL_ID = "UCDeMn-kD0eTISO_h9w2FAAg";
+let estadoActualVideoId = null;
+let estadoActualIsLive = null;
+
+async function sincronizarTransmision() {
+  const badge = document.getElementById("live-badge");
+  const badgeText = document.getElementById("live-badge-text");
+  const statusLabel = document.getElementById("stream-status-label");
+  const layout = document.getElementById("stream-layout");
+  const chatBox = document.getElementById("chat-box");
+  const player = document.getElementById("yt-player");
+  const chatFrame = document.getElementById("yt-chat");
+
+  try {
+    const res = await fetch("/api/live-status");
+    const data = await res.json();
+
+    // Evitar recargar iframes si el estado y el video no cambiaron
+    if (data.videoId === estadoActualVideoId && data.isLive === estadoActualIsLive) {
+      return;
+    }
+    estadoActualVideoId = data.videoId;
+    estadoActualIsLive = data.isLive;
+
+    if (data.isLive && data.videoId) {
+      // MODO EN VIVO: Reproductor + Chat en vivo
+      badge.classList.remove("offline");
+      badgeText.textContent = "EN VIVO AHORA";
+      statusLabel.textContent = "🔴 Transmitiendo en directo — ¡Manda tus ataques!";
+      layout.classList.remove("offline-mode");
+      chatBox.classList.remove("hidden");
+
+      player.src = `https://www.youtube.com/embed/${data.videoId}?autoplay=1&mute=1`;
+
+      // YouTube exige el parámetro embed_domain exactamente igual al dominio de Vercel
+      const dominioActual = window.location.hostname;
+      chatFrame.src = `https://www.youtube.com/live_chat?v=${data.videoId}&embed_domain=${dominioActual}`;
+    } else {
+      // MODO OFFLINE: Última transmisión / playlist de subidas del canal
+      badge.classList.add("offline");
+      badgeText.textContent = "OFFLINE • ÚLTIMA TRANSMISIÓN";
+      statusLabel.textContent = "📼 Fuera de línea — Revive la última transmisión";
+      layout.classList.add("offline-mode");
+      chatBox.classList.add("hidden");
+      chatFrame.src = "";
+
+      if (data.videoId) {
+        player.src = `https://www.youtube.com/embed/${data.videoId}`;
+      } else {
+        // Respaldo automático: lista de videos recientes del canal (UU + ID sin UC)
+        const uploadsPlaylist = "UU" + CHANNEL_ID.slice(2);
+        player.src = `https://www.youtube.com/embed/videoseries?list=${uploadsPlaylist}`;
+      }
+    }
+  } catch (err) {
+    // Si se abre localmente sin Vercel, carga el embed directo del canal
+    badge.classList.add("offline");
+    badgeText.textContent = "CANAL DE YOUTUBE";
+    statusLabel.textContent = "📺 Transmisiones de Pump It Up";
+    player.src = `https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}`;
+  }
+}
+
+sincronizarTransmision();
+setInterval(sincronizarTransmision, 60000);
+
 }
 
 // Eventos de búsqueda

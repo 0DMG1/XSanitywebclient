@@ -15,12 +15,55 @@
   <div class="glow-orb orb-2"></div>
 
   <header class="hero">
-    <div class="badge-live">
-      <span class="pulse-dot"></span> EN VIVO EN YOUTUBE
+    <div id="live-badge" class="badge-live offline">
+      <span class="pulse-dot"></span>
+      <span id="live-badge-text">VERIFICANDO TRANSMISIÓN...</span>
     </div>
     <h1>PUMP IT UP <span class="gradient-text">INTERACTIVE</span></h1>
-    <p class="subtitle">Toca cualquier tarjeta para copiar el comando y pégalo en el chat de YouTube</p>
+    <p class="subtitle">Toca cualquier tarjeta para copiar el comando y pégalo directo en el chat</p>
+  </header>
 
+  <!-- SECCIÓN MULTIMEDIA: DIRECTO / ÚLTIMA TRANSMISIÓN + CHAT -->
+  <section class="stream-wrapper">
+    <div id="stream-layout" class="stream-layout offline-mode">
+      <div class="video-box">
+        <div class="stream-bar">
+          <span id="stream-status-label">📡 Cargando señal del canal...</span>
+          <a href="https://www.youtube.com/channel/UCDeMn-kD0eTISO_h9w2FAAg" target="_blank" rel="noopener" class="yt-link">
+            Abrir en YouTube ↗
+          </a>
+        </div>
+        <div class="iframe-container">
+          <iframe
+            id="yt-player"
+            src=""
+            title="Transmisión Pump It Up"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- PANEL DE CHAT (Solo visible cuando isLive === true) -->
+      <div id="chat-box" class="chat-box hidden">
+        <div class="stream-bar">
+          <span>💬 Chat en Vivo (Pega aquí tus comandos)</span>
+        </div>
+        <div class="chat-container">
+          <iframe
+            id="yt-chat"
+            src=""
+            title="Chat en vivo de YouTube"
+            frameborder="0">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVEGACIÓN DE COMANDOS -->
+  <div class="tabs-wrapper">
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="ataques">
         ⚡ Ataques <span class="count" id="count-ataques">0</span>
@@ -32,7 +75,7 @@
         🎵 Canciones <span class="count" id="count-canciones">0</span>
       </button>
     </nav>
-  </header>
+  </div>
 
   <main class="container">
     <!-- SECCIÓN 1: ATAQUES -->
@@ -87,8 +130,8 @@
   <div id="toast" class="toast" aria-live="polite">
     <span class="toast-icon">📋</span>
     <div class="toast-content">
-      <strong id="toast-cmd">!A Reverse</strong>
-      <span>¡Copiado! Pégalo en el chat de YouTube</span>
+      <strong id="toast-cmd">!A boost</strong>
+      <span>¡Copiado! Pégalo en el chat</span>
     </div>
   </div>
 
