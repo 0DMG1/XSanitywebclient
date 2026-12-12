@@ -197,6 +197,13 @@ async function sincronizarTransmision() {
     const res = await fetch("/api/live-status");
     const data = await res.json();
 
+    console.group("📡 [PIU LIVE DEBUG] Estado de transmisión");
+    console.log("¿Está en vivo?:", data.isLive);
+    console.log("Video ID detectado:", data.videoId);
+    console.log("Detalle técnico de Vercel:", data.debug);
+    console.groupEnd();
+
+
     // Evitar recargar iframes si el estado y el video no cambiaron
     if (data.videoId === estadoActualVideoId && data.isLive === estadoActualIsLive) {
       return;
