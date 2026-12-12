@@ -1,42 +1,65 @@
 module.exports = async function handler(req, res) {
   const CHANNEL_ID = "UCDeMn-kD0eTISO_h9w2FAAg";
-  const urlCanalLive = `https://www.youtube.com/channel/${CHANNEL_ID}/live`;
 
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
 
   let isLive = false;
   let videoId = null;
 
+  const headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept-Language": "es-MX,es;q=0.9"
+  };
+
   try {
-    // 1. Intentar detectar directo activo desde /channel/ID/live
-    const response = await fetch(urlCanalLive, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        "Accept-Language": "es-MX,es;q=0.9"
-      }
-    });
+    // 1. Verificar /channel/ID/live validando estrictamente la URL canónica (ignora recomendaciones)
+    const liveRes = await fetch(`https://www.youtube.com/channel/${CHANNEL_ID}/live`, { headers });
+    if (liveRes.ok) {
+      const html = await liveRes.text();
+      const canonicalMatch = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})"/);
 
-    if (response.ok) {
-      const html = await response.text();
-      isLive =
-        /"isLive":true/.test(html) ||
-        /"isLiveNow":true/.test(html) ||
-        /BADGE_STYLE_TYPE_LIVE_NOW/.test(html);
-
-      const matchId =
-        html.match(/"videoId":"([a-zA-Z0-9_-]{11})"/) ||
-        html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})"/);
-
-      if (matchId) {
-        videoId = matchId[1];
+      // Solo es válido si YouTube redirigió el canonical a un /watch?v= propio del canal
+      if (canonicalMatch && html.includes(CHANNEL_ID)) {
+        videoId = canonicalMatch[1];
+        isLive =
+          /"isLive":true/.test(html) ||
+          /"isLiveNow":true/.test(html) ||
+          /BADGE_STYLE_TYPE_LIVE_NOW/.test(html);
       }
     }
   } catch (e) {
-    // Si falla el scraping directo, continuamos al respaldo XML
+    // Continuar al paso 2
   }
 
-  // 2. Respaldo oficial XML del canal (nunca bloqueado por Vercel) para traer el último directo/video
+  // 2. Consultar la pestaña /streams del canal (lista únicamente tus directos)
+  if (!isLive) {
+    try {
+      const streamsRes = await fetch(`https://www.youtube.com/channel/${CHANNEL_ID}/streams`, { headers });
+      if (streamsRes.ok) {
+        const streamsHtml = await streamsRes.text();
+        // Buscar el primer videoRenderer que tenga la insignia de EN VIVO ("LIVE")
+        const liveRendererMatch = streamsHtml.match(
+          /"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"[\s\S]{0,2500}?"style":"LIVE"/
+        );
+
+        if (liveRendererMatch) {
+          videoId = liveRendererMatch[1];
+          isLive = true;
+        } else if (!videoId) {
+          // Si no hay directo activo, tomar el primer video de la pestaña /streams (tu última transmisión)
+          const firstStreamMatch = streamsHtml.match(/"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"/);
+          if (firstStreamMatch) {
+            videoId = firstStreamMatch[1];
+          }
+        }
+      }
+    } catch (e) {
+      // Continuar al respaldo XML
+    }
+  }
+
+  // 3. Respaldo final con el feed XML oficial de tu canal
   if (!videoId) {
     try {
       const feedRes = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
@@ -48,7 +71,7 @@ module.exports = async function handler(req, res) {
         }
       }
     } catch (e) {
-      // Ignorar si falla el feed
+      // Ignorar
     }
   }
 
